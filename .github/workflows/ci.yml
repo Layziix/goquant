@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Go's internal linting
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: latest
+      # TODO: add documentation linting w/ README
+  
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Go's internal code and construct examination
+        run: go vet ./...
+      - name: Computing coverage ratio
+        run: go test -race -coverprofile=coverage.out -covermode=atomic ./...
+      - name: Enforce coverage >= 85%
+        run: |
+          total=$(go tool cover -func=coverage.out | awk '/^total:/ {sub("%", "", $3); print $3}')
+          echo "Total coverage: ${total}%"
+          awk -v t="$total" 'BEGIN { exit (t < 85) }'
+    
+  build:
+    runs-on: ubuntu-latest
+    steps:
+
+  usage:
+    runs-on: ubuntu-latest
+    steps:
+    
