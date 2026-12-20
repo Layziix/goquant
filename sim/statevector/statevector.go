@@ -17,7 +17,7 @@ type StateVector struct {
 // New returns a register of numQubits qubits in |0..0> state.
 func New(numQubits int) (*StateVector, error) {
 	if numQubits < 1 || numQubits > MaxQubits {
-		return nil, fmt.Errorf("%w: got %d, expected `numQubits` in [1, %d]", ErrQubitCount, numQubits, MaxQubits)
+		return nil, fmt.Errorf("%w: got %d, expected `numQubits` in [1; %d]", ErrQubitCount, numQubits, MaxQubits)
 	}
 
 	stateVector := StateVector{

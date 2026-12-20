@@ -26,7 +26,7 @@ func TestUnkownGateType(t *testing.T) {
 
 	g := UnknownGate{"unk", 0}
 	if err = sv.Apply(g); !errors.Is(err, statevector.ErrUnsupportedGate) {
-		t.Fatalf("Unknown type gate was parsed: got %v, want ErrUnsupportedGate", err)
+		t.Fatalf("Unknown type gate was parsed: got %v, want %v", err, statevector.ErrUnsupportedGate)
 	}
 }
 
@@ -96,7 +96,7 @@ func TestApplySingleRejectsInvalidTargets(t *testing.T) {
 	}
 	for _, target := range []int{-1, 2} { // 2 = NumQubits: the first invalid index
 		if err := sv.Apply(circuit.Single{Label: "X", Matrix: circuit.X(), Target: target}); !errors.Is(err, statevector.ErrQubitOutOfRange) {
-			t.Errorf("sv.Apply(X) error on target qubit %d: got %v, want ErrQubitOutOfRange", target, err)
+			t.Errorf("sv.Apply(X) error on target qubit %d: got %v, want %v", target, err, statevector.ErrQubitOutOfRange)
 		}
 	}
 }
@@ -196,7 +196,7 @@ func TestApplyControlledRejectsInvalidTargets(t *testing.T) {
 		if err := sv.Apply(circuit.Controlled{
 			Label: "CNOT", Matrix: circuit.X(),
 			Controls: []int{0}, Target: target}); !errors.Is(err, statevector.ErrQubitOutOfRange) {
-			t.Errorf("sv.Apply(CNOT) error on target qubit %d: got %v, want ErrQubitOutOfRange", target, err)
+			t.Errorf("sv.Apply(CNOT) error on target qubit %d: got %v, want %v", target, err, statevector.ErrQubitOutOfRange)
 		}
 	}
 }
@@ -206,11 +206,11 @@ func TestApplyControlledRejectsInvalidControls(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, control := range []int{-1, 2} { // 2 = NumQubits: the first invalid index
+	for _, control := range []int{-1, 0, 2} { // 2 = NumQubits: the first invalid index
 		if err := sv.Apply(circuit.Controlled{
 			Label: "X", Matrix: circuit.X(),
-			Controls: []int{control}, Target: 0}); !errors.Is(err, statevector.ErrQubitOutOfRange) {
-			t.Errorf("sv.Apply(CNOT) error on control qubit %d: got %v, want ErrQubitOutOfRange", control, err)
+			Controls: []int{control}, Target: 0}); !errors.Is(err, statevector.ErrQubitOutOfRange) && !errors.Is(err, statevector.ErrDuplicateQubit) {
+			t.Errorf("sv.Apply(CNOT) error on control qubit %d: got %v, want %v or %v", control, err, statevector.ErrQubitOutOfRange, statevector.ErrDuplicateQubit)
 		}
 	}
 }
