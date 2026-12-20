@@ -42,11 +42,9 @@ func (c *Circuit) Gates() []Gate {
 	copiedGates := make([]Gate, 0, len(c.gates))
 	for _, gate := range c.gates {
 		switch gate := gate.(type) {
-		case Single:
-			copiedGates = append(copiedGates, gate)
 		case Controlled:
 			copiedGates = append(copiedGates, Controlled{Label: gate.Name(), Matrix: gate.Matrix, Controls: slices.Clone(gate.Controls), Target: gate.Target})
-		default:
+		default: // contains Single
 			copiedGates = append(copiedGates, gate)
 		}
 	}
@@ -122,7 +120,7 @@ func (c *Circuit) CCNOT(c1, c2, target int) *Circuit {
 }
 
 // Swap appends a SWAP gate (3 CNOT).
-func (c *Circuit) Swap(a, b int) *Circuit {
+func (c *Circuit) SWAP(a, b int) *Circuit {
 	return c.add(Controlled{
 		Label: "CNOT", Matrix: X(), Controls: []int{a}, Target: b,
 	}).add(Controlled{
