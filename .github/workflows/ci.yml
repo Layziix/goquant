@@ -32,11 +32,11 @@ jobs:
         run: go vet ./...
       - name: Run tests (race detector + coverage)
         run: go test -race -coverprofile=coverage.out -coverpkg=./circuit/...,./internal/...,./sim/... -covermode=atomic ./...
-      - name: Enforce coverage >= 85%
+      - name: Enforce coverage >= 95%
         run: |
           total=$(go tool cover -func=coverage.out | awk '/^total:/ {sub("%", "", $3); print $3}')
           echo "Total coverage: ${total}%"
-          awk -v t="$total" 'BEGIN { exit (t < 85) }'
+          awk -v t="$total" 'BEGIN { exit (t < 95) }'
 
   build:
     name: Test on ${{ matrix.os }}
