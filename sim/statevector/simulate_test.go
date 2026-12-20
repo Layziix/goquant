@@ -83,7 +83,7 @@ func TestGatesValues(t *testing.T) {
 		t.Run(test.label, func(t *testing.T) {
 			sv, err := statevector.Simulate(test.c)
 			if err != nil {
-				t.Errorf("Unexpected error occured: want nil, got %v", err)
+				t.Errorf("Unexpected error occurred: want nil, got %v", err)
 			}
 
 			assertAmplitudes(t, sv.Amplitudes(), test.want)

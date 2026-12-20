@@ -119,7 +119,7 @@ func (c *Circuit) CCNOT(c1, c2, target int) *Circuit {
 	return c.add(Controlled{Label: "CCNOT", Matrix: X(), Controls: []int{c1, c2}, Target: target})
 }
 
-// Swap appends a SWAP gate (3 CNOT).
+// SWAP appends a SWAP gate (3 CNOT).
 func (c *Circuit) SWAP(a, b int) *Circuit {
 	return c.add(Controlled{
 		Label: "CNOT", Matrix: X(), Controls: []int{a}, Target: b,
