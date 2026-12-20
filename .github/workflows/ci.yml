@@ -19,7 +19,7 @@ jobs:
         with:
           version: latest
       # TODO: add documentation linting w/ README
-  
+
   test:
     name: Go code functionality testing
     runs-on: ubuntu-latest
@@ -31,13 +31,13 @@ jobs:
       - name: Go's internal code and construct examination
         run: go vet ./...
       - name: Run tests (race detector + coverage)
-        run: go test -race -coverprofile=coverage.out -covermode=atomic ./...
+        run: go test -race -coverprofile=coverage.out -coverpkg=./... -covermode=atomic ./...
       - name: Enforce coverage >= 85%
         run: |
           total=$(go tool cover -func=coverage.out | awk '/^total:/ {sub("%", "", $3); print $3}')
           echo "Total coverage: ${total}%"
           awk -v t="$total" 'BEGIN { exit (t < 85) }'
-    
+
   build:
     name: Test on ${{ matrix.os }}
     strategy:
@@ -61,4 +61,3 @@ jobs:
         with:
           go-version-file: go.mod
       - run: for d in examples/*/; do go run "./$d"; done
-    

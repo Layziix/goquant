@@ -1,0 +1,17 @@
+#!/bin/sh
+# Runs the same checks as CI before every push.
+set -e
+
+golangci-lint run
+go vet ./...
+
+profile=$(mktemp)
+trap 'rm -f "$profile"' EXIT
+go test -race -covermode=atomic -coverpkg=./... -coverprofile="$profile" ./...
+
+total=$(go tool cover -func="$profile" | awk '/^total:/ {sub("%", "", $3); print $3}')
+echo "Total coverage: ${total}%"
+if ! awk -v t="$total" 'BEGIN { exit (t < 85) }'; then
+    echo "Coverage is below 85%, push cancelled." >&2
+    exit 1
+fi
