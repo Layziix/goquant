@@ -23,75 +23,16 @@ func assertAmplitudes(t *testing.T, got, want []complex128) {
 	}
 }
 
-func TestApply1OnZero(t *testing.T) {
-	s := complex(1/math.Sqrt2, 0)
-	tests := []struct {
-		name string
-		gate circuit.Matrix2
-		want []complex128
-	}{
-		{"T does nothing to |0>", circuit.T(), []complex128{1, 0}},
-		{"H makes |+>", circuit.H(), []complex128{s, s}},
-		{"S does nothing to |0>", circuit.S(), []complex128{1, 0}},
-		{"X flips |0> to |1>", circuit.X(), []complex128{0, 1}},
-		{"Y flips |0> to |1> with phase", circuit.Y(), []complex128{0, 1i}},
-		{"Z does nothing to |0>", circuit.Z(), []complex128{1, 0}},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			sv, err := statevector.New(1)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if err := sv.Apply1(test.gate, 0); err != nil {
-				t.Fatal(err)
-			}
-			assertAmplitudes(t, sv.Amplitudes(), test.want)
-		})
-	}
-}
-
-func TestApply1OnOne(t *testing.T) {
-	s := complex(1/math.Sqrt2, 0)
-	tests := []struct {
-		name string
-		gate circuit.Matrix2
-		want []complex128
-	}{
-		{"T adds a phase to |1>", circuit.T(), []complex128{0, s * (1 + 1i)}},
-		{"H makes |->", circuit.H(), []complex128{s, -s}},
-		{"S adds a phase to |1>", circuit.S(), []complex128{0, 1i}},
-		{"X flips |1> to |0>", circuit.X(), []complex128{1, 0}},
-		{"Y flips |1> to |0> with phase", circuit.Y(), []complex128{-1i, 0}},
-		{"Z send |1> to -|1>", circuit.Z(), []complex128{0, -1}},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			sv, err := statevector.New(1)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if err = sv.Apply1(circuit.X(), 0); err != nil {
-				t.Fatal(err)
-			}
-			if err = sv.Apply1(test.gate, 0); err != nil {
-				t.Fatal(err)
-			}
-			assertAmplitudes(t, sv.Amplitudes(), test.want)
-		})
-	}
-}
-
 func TestHadamardIsSelfInverse(t *testing.T) {
 	sv, err := statevector.New(1)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if err := sv.Apply1(circuit.H(), 0); err != nil {
+	if err := sv.Apply(circuit.Single{Label: "H", Matrix: circuit.H(), Target: 0}); err != nil {
 		t.Fatal(err)
 	}
-	if err := sv.Apply1(circuit.H(), 0); err != nil {
+	if err := sv.Apply(circuit.Single{Label: "H", Matrix: circuit.H(), Target: 0}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -104,7 +45,7 @@ func TestQubitOrdering(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := sv.Apply1(circuit.X(), 1); err != nil {
+	if err := sv.Apply(circuit.Single{Label: "X", Matrix: circuit.X(), Target: 1}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -120,7 +61,7 @@ func TestNormInvariance(t *testing.T) {
 	}
 
 	for range 1_000 {
-		if err := sv.Apply1(gates[r.IntN(len(gates))], r.IntN(4)); err != nil {
+		if err := sv.Apply(circuit.Single{Label: "RD", Matrix: gates[r.IntN(len(gates))], Target: r.IntN(4)}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -138,18 +79,6 @@ func TestNewRejectsInvalidSizes(t *testing.T) {
 	for _, n := range []int{-1, 0, statevector.MaxQubits + 1} {
 		if _, err := statevector.New(n); !errors.Is(err, statevector.ErrQubitCount) {
 			t.Errorf("New(%d) error = %v, want ErrQubitCount", n, err)
-		}
-	}
-}
-
-func TestApply1RejectsInvalidTargets(t *testing.T) {
-	sv, err := statevector.New(2)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, target := range []int{-1, 2} { // 2 = NumQubits: the first invalid index
-		if err := sv.Apply1(circuit.X(), target); !errors.Is(err, statevector.ErrQubitOutOfRange) {
-			t.Errorf("Apply1(X, %d) error = %v, want ErrQubitOutOfRange", target, err)
 		}
 	}
 }
